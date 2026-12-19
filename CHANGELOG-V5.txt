@@ -1,0 +1,7 @@
+HIEUSPORT V5.0 - 2026-12-19
+- Ke thua giao dien va nghiep vu V4.3.
+- Them gioi han tan suat login, tra cuu va tao don.
+- Tra cuu cong khai bat buoc ma don hang khi NODE_ENV=production.
+- Ho tro xac thuc mat khau Admin bang PBKDF2 hash trong production.
+- Them security headers co ban.
+- Chua tich hop PostgreSQL/object storage; xem README-V5.txt.

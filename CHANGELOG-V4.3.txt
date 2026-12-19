@@ -1,0 +1,21 @@
+HIEUSPORT V4.3 - ORDER OPERATIONS
+
+Customer:
+- Lookup all orders using phone number only.
+- Display order status and status event history.
+- Cancel a newly-created order directly; stock is restored and inventory log records the return.
+- Submit a cancellation request for confirmed/preparing orders; the customer sees pending/approved/rejected request state.
+- Orders already shipping/delivered/completed cannot be cancelled by the customer.
+- After checkout, the order lookup page opens and loads all orders for that phone.
+
+Admin:
+- Search orders and filter by status.
+- Export order list to CSV.
+- Approve or reject customer cancellation requests; approval restores stock once.
+- Status changes are recorded in order history.
+- Cannot cancel orders already shipping, delivered, or completed.
+
+Notes:
+- Existing data/store.json and uploads/ remain compatible; copy them from the previous version after stopping the old server.
+- Phone-only lookup is not strong identity verification. Add OTP/customer accounts, HTTPS, rate limiting and production storage before public deployment.
+- No online payment/refund gateway or carrier tracking integration is included.

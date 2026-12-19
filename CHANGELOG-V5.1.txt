@@ -1,0 +1,7 @@
+HIEUSPORT V5.1
+- Them quan ly logo website trong Admin.
+- Them quan ly anh nen trang chu trong Admin.
+- Them xem truoc, luu va quay ve giao dien mac dinh.
+- Luu URL logo/anh nen trong settings, giu tuong thich du lieu cu.
+- Bo sung cong cu tao PBKDF2 password hash cho cau hinh production.
+- Them huong dan PostgreSQL migration va hosting; PostgreSQL chua duoc ket noi trong ban nay.

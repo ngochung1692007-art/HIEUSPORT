@@ -1,0 +1,12 @@
+{
+  "name": "hieusport-store-admin",
+  "version": "5.1.0",
+  "private": true,
+  "description": "HIEUSPORT V5 security foundation built on V4.3; local JSON storage pending PostgreSQL migration",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
