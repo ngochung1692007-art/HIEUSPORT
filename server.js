@@ -51,4 +51,4 @@ const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://
  return staticFile(res,path.join(ROOT,'public'),p==='/'?'/index.html':p);
  }catch(e){if(!res.headersSent)send(res,500,{error:e.message||'Lỗi máy chủ.'});}
 });
-server.listen(PORT,()=>console.log(`HIEUSPORT đang chạy: http://localhost:${PORT}\nWebsite: http://localhost:${PORT}\nAdmin riêng: http://localhost:${PORT}/admin\nLưu ý: dùng local, không công khai Internet khi chưa cấu hình bảo mật.`));
+server.listen(PORT,'0.0.0.0',()=>console.log(`HIEUSPORT đang chạy: http://localhost:${PORT}\nWebsite: http://localhost:${PORT}\nAdmin riêng: http://localhost:${PORT}/admin\nLưu ý: dùng local, không công khai Internet khi chưa cấu hình bảo mật.`));
