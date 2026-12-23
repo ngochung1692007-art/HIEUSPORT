@@ -1,6 +1,6 @@
 'use strict';
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const ROOT=__dirname,DATA=path.join(ROOT,'data','store.json'),UPLOADS=path.join(ROOT,'uploads'),BACKUPS=path.join(ROOT,'backups');
+const ROOT=__dirname,VOLUME=process.env.RAILWAY_VOLUME_MOUNT_PATH||'',DATA=path.join(VOLUME||path.join(ROOT,'data'),'store.json'),UPLOADS=path.join(VOLUME||ROOT,'uploads'),BACKUPS=path.join(VOLUME||ROOT,'backups');
 const PORT=Number(process.env.PORT||3000),IS_PROD=process.env.NODE_ENV==='production',ADMIN_USER=process.env.ADMIN_USER||'admin',ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||'HieuSport@2026',ADMIN_PASSWORD_HASH=process.env.ADMIN_PASSWORD_HASH||'';
 if(IS_PROD&&(!ADMIN_PASSWORD_HASH||ADMIN_PASSWORD==='HieuSport@2026')){console.error('THIEU CAU HINH BAO MAT: production can ADMIN_PASSWORD_HASH va SESSION_SECRET rieng; khong dung mat khau mac dinh.');process.exit(1);}
 const rateBuckets=new Map();
