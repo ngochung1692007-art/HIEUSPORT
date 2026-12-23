@@ -45,6 +45,22 @@ const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://
   if(req.method==='POST'&&p==='/api/admin/upload'){const b=await readBody(req,4*1024*1024),match=String(b.data||'').match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/);if(!match)return send(res,400,{error:'Ảnh không đúng định dạng PNG, JPG hoặc WEBP.'});const ext=match[1]==='jpeg'?'jpg':match[1],buf=Buffer.from(match[2],'base64');if(buf.length>2*1024*1024)return send(res,400,{error:'Ảnh tối đa 2 MB.'});const name=Date.now()+'-'+crypto.randomBytes(4).toString('hex')+'.'+ext;fs.writeFileSync(path.join(UPLOADS,name),buf);return send(res,201,{url:'/uploads/'+name});}
   if(req.method==='POST'&&p==='/api/admin/backup'){const name='hieusport-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';fs.copyFileSync(DATA,path.join(BACKUPS,name));return send(res,201,{ok:true,file:name});}
  }
+ if(req.method==='GET'&&p.startsWith('/api/admin/backup/')){
+  const name=p.slice('/api/admin/backup/'.length);
+  if(!/^hieusport-backup-[0-9TZ.-]+\.json$/.test(name))
+    return send(res,400,{error:'Tên file sao lưu không hợp lệ.'});
+  const file=path.join(BACKUPS,name);
+  if(!fs.existsSync(file))
+    return send(res,404,{error:'Không tìm thấy file sao lưu.'});
+  const data=fs.readFileSync(file);
+  res.writeHead(200,{
+    'Content-Type':'application/json; charset=utf-8',
+    'Content-Disposition':'attachment; filename="'+name+'"',
+    'Cache-Control':'no-store',
+    'X-Content-Type-Options':'nosniff'
+  });
+  return res.end(data);
+}
  if(p.startsWith('/uploads/'))return staticFile(res,UPLOADS,p.slice('/uploads'.length));
  if(p==='/admin'||p==='/admin/')return staticFile(res,path.join(ROOT,'admin'),'/index.html');
  if(p.startsWith('/admin/'))return staticFile(res,path.join(ROOT,'admin'),p.slice('/admin'.length));
