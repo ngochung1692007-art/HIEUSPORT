@@ -59,7 +59,28 @@ let currentBrand={logoUrl:'',heroBackgroundUrl:''};
 function previewBrand(){const lp=$('logoPreview'),hp=$('heroPreview');lp.innerHTML=currentBrand.logoUrl?`<img src="${esc(currentBrand.logoUrl)}" alt="Xem trước logo" style="max-width:180px;max-height:65px;object-fit:contain">`:'<span class="muted">Dùng logo mặc định</span>';hp.style.backgroundImage=currentBrand.heroBackgroundUrl?`url("${currentBrand.heroBackgroundUrl}")`:'';hp.innerHTML=currentBrand.heroBackgroundUrl?'':'<span class="muted">Dùng ảnh nền mặc định</span>';}
 async function uploadBrandFile(file){if(!file)return '';if(file.size>2*1024*1024)throw Error('Ảnh tối đa 2 MB.');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});const d=await api('/api/admin/upload',{method:'POST',body:JSON.stringify({data})});return d.url;}
 async function loadSettings(){try{const s=await api('/api/admin/settings');$('storeName').value=s.storeName||'';$('hotline').value=s.hotline||'';$('announcement').value=s.announcement||'';currentBrand={logoUrl:s.logoUrl||'',heroBackgroundUrl:s.heroBackgroundUrl||''};previewBrand();}catch(e){alert(e.message);}}
-$('backupBtn').onclick=async()=>{try{const d=await api('/api/admin/backup',{method:'POST'});$('settingsMsg').textContent='Đã sao lưu: '+d.file;}catch(e){alert(e.message);}};
+$('backupBtn').onclick=async()=>{
+  try{
+    const d=await api('/api/admin/backup',{method:'POST'});
+    const r=await fetch('/api/admin/backup/'+encodeURIComponent(d.file),{
+      headers:{Authorization:'Bearer '+token}
+    });
+    if(!r.ok){
+      const e=await r.json().catch(()=>({}));
+      throw Error(e.error||'Không tải được file sao lưu.');
+    }
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=d.file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    $('settingsMsg').textContent='Đã sao lưu và tải xuống: '+d.file;
+  }catch(e){alert(e.message);}
+};
 $('logoFile').onchange=async()=>{try{if($('logoFile').files[0]){currentBrand.logoUrl=await uploadBrandFile($('logoFile').files[0]);previewBrand();}}catch(e){$('settingsMsg').textContent=e.message;}};
 $('heroFile').onchange=async()=>{try{if($('heroFile').files[0]){currentBrand.heroBackgroundUrl=await uploadBrandFile($('heroFile').files[0]);previewBrand();}}catch(e){$('settingsMsg').textContent=e.message;}};
 $('resetBrand').onclick=()=>{currentBrand={logoUrl:'',heroBackgroundUrl:''};$('logoFile').value='';$('heroFile').value='';previewBrand();$('settingsMsg').textContent='Đã chọn giao diện mặc định. Nhấn Lưu để áp dụng.';};
