@@ -1146,6 +1146,155 @@ button:focus-visible,a:focus-visible,input:focus-visible{
   .footer-grid{gap:24px!important}
   .copyright{text-align:center;line-height:1.8}
 }
+
+/* HIEUSPORT FINAL RESPONSIVE POLISH V2 */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+img, video, iframe {
+  max-width: 100%;
+}
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #b6ff3b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 950px) {
+  .hero-inner {
+    max-width: 100%;
+  }
+  .drawer {
+    width: min(92vw, 440px);
+    max-width: 100%;
+  }
+  .modal-wrap {
+    width: min(94vw, 680px);
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  body {
+    font-size: 14px;
+  }
+
+  header, .header, .site-header {
+    max-width: 100%;
+  }
+
+  .hero {
+    min-height: 540px;
+    padding-left: 20px;
+    padding-right: 20px;
+    background-position: center;
+  }
+
+  .hero-inner {
+    width: 100%;
+    padding-top: 55px;
+    padding-bottom: 55px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 13vw, 76px);
+    line-height: .94;
+    overflow-wrap: anywhere;
+  }
+
+  .hero p {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .product-grid,
+  .products-grid,
+  .products,
+  #productGrid,
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product {
+    min-width: 0;
+  }
+
+  .p-image {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .p-image img,
+  .product img {
+    max-width: 100%;
+    object-fit: cover;
+  }
+
+  .p-info {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .p-name {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  .p-price {
+    font-size: 14px;
+  }
+
+  .small-btn, .btn, button {
+    min-height: 40px;
+  }
+
+  .drawer {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-wrap, .modal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  input, select, textarea {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .footer, footer {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-grid,
+  .products-grid,
+  .products,
+  #productGrid,
+  .collection-grid {
+    gap: 8px;
+  }
+
+  .p-info {
+    padding: 8px;
+  }
+
+  .hero {
+    min-height: 490px;
+  }
+}
+/* END HIEUSPORT FINAL RESPONSIVE POLISH V2 */
 </style>
 </head>
 <body>
@@ -1309,6 +1458,7 @@ if(s.heroBackgroundUrl){
 }}).catch(()=>{});
 </script>
 </body></html>
+
 
 
 
