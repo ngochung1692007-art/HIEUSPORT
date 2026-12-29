@@ -48,6 +48,46 @@ main > .perks[data-page].is-active{display:grid}
 .nav a.is-current{color:#548d18;position:relative}
 .nav a.is-current:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--green)}
 @media(max-width:760px){main > [data-page].is-active{display:block}}
+/* HIEUSPORT SEARCH UPGRADE */
+.searchbar.show{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 25px;
+  background:#f5f7f3;
+  border-bottom:1px solid #e4e9e9;
+}
+.searchbar input{
+  flex:1;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  padding:14px 16px;
+  border:1px solid #dce4dc;
+  border-radius:3px;
+  background:#fff;
+  color:#071d2b;
+  font-size:13px;
+}
+.searchbar input:focus{
+  border-color:#8dbb35;
+  box-shadow:0 0 0 3px rgba(184,243,74,.2);
+}
+#searchClear{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border:0;
+  background:#071d2b;
+  color:#b8f34a;
+  font-size:25px;
+  cursor:pointer;
+}
+#searchClear:hover{background:#183c4c}
+@media(max-width:600px){
+  .searchbar.show{padding:10px 14px}
+  .searchbar input{font-size:12px;padding:12px}
+}
 </style>
 </head>
 <body>
@@ -57,7 +97,10 @@ main > .perks[data-page].is-active{display:grid}
 <a class="brand" href="#" data-go="home" aria-label="HIEUSPORT trang chủ"><span class="brand-ball"><svg viewBox="0 0 100 100" fill="none" stroke="#071d2b" stroke-width="5" stroke-linejoin="round"><circle cx="50" cy="50" r="43" fill="#b8f34a"/><path d="M50 29 65 40 59 58 41 58 35 40Z" fill="#071d2b"/><path d="m50 29-2-18M65 40l19-8M59 58l12 18M41 58 29 76M35 40 16 32M48 11l-19 7M84 32l-3 25M71 76l-18 17M29 76l-10-19"/></svg></span><span class="brand-name">HIEU<span>SPORT</span></span></a>
 <nav class="nav" id="nav"><a href="#" data-go="home">TRANG CHỦ</a><a href="#" data-go="shop">SẢN PHẨM</a><a href="#" data-go="collections">BỘ SƯU TẬP</a><a href="#" data-go="about">VỀ CHÚNG TÔI</a><a href="#" data-go="contact">LIÊN HỆ</a><a href="#" data-go="orders">TRA CỨU ĐƠN HÀNG</a></nav>
 <div class="actions"><button class="action" id="searchBtn" aria-label="Tìm kiếm">⌕</button><button class="cart-open" id="cartBtn">🛒 <span class="cart-label">GIỎ HÀNG</span> <span class="count" id="cartCount">0</span></button></div>
-</div><div class="searchbar" id="searchbar"><input id="searchInput" placeholder="Tìm áo đấu, giày đá bóng, bóng, tất..."></div></header>
+</div><div class="searchbar" id="searchbar">
+  <input id="searchInput" type="search" autocomplete="off" aria-label="Tìm kiếm sản phẩm" placeholder="Tìm áo đấu, giày đá bóng, bóng, tất...">
+  <button type="button" id="searchClear" aria-label="Xóa từ khóa">×</button>
+</div></header>
 <main>
 <section class="hero is-active" id="home" data-page="home"><div class="hero-inner"><div class="eyebrow">HIEUSPORT · FOOTBALL CULTURE</div><h1>LIVE THE<br><span>GAME.</span></h1><p>Không chỉ là trang phục. Đó là tinh thần sân cỏ. Khám phá thời trang, giày thi đấu và phụ kiện bóng đá dành cho mọi cầu thủ.</p><a class="btn" href="#" data-go="shop">KHÁM PHÁ SẢN PHẨM <b>↗</b></a></div><div class="hero-meta">PLAY WITH PASSION · WEAR YOUR PRIDE</div></section>
 <div class="ticker is-active" data-page="home">FOOTBALL IS MORE THAN A GAME <span>✦</span> WEAR YOUR PASSION <span>✦</span> HIEUSPORT FOOTBALL CULTURE <span>✦</span> FOOTBALL IS MORE THAN A GAME <span>✦</span></div>
@@ -125,7 +168,32 @@ document.getElementById("closeModal").onclick=closeProduct;document.getElementBy
 document.getElementById("modalAdd").onclick=()=>addModal(false);document.getElementById("modalBuy").onclick=()=>addModal(true);
 document.getElementById("qtyMinus").onclick=()=>{modalQty=Math.max(1,modalQty-1);document.getElementById("modalQty").textContent=modalQty};document.getElementById("qtyPlus").onclick=()=>{modalQty=Math.min(20,modalQty+1);document.getElementById("modalQty").textContent=modalQty};
 document.getElementById("hamb").onclick=()=>document.getElementById("nav").classList.toggle("open");document.querySelectorAll(".nav a").forEach(a=>a.onclick=()=>document.getElementById("nav").classList.remove("open"));
-document.getElementById("searchBtn").onclick=()=>{document.getElementById("searchbar").classList.toggle("show");document.getElementById("searchInput").focus()};document.getElementById("searchInput").oninput=e=>{searchText=e.target.value;setCategory("Tất cả");showPage("shop")};
+const searchBar=document.getElementById("searchbar");
+const searchInput=document.getElementById("searchInput");
+const searchClear=document.getElementById("searchClear");
+document.getElementById("searchBtn").onclick=()=>{
+  searchBar.classList.toggle("show");
+  if(searchBar.classList.contains("show")) searchInput.focus();
+};
+searchInput.oninput=e=>{
+  searchText=e.target.value;
+  setCategory("Tất cả");
+  showPage("shop");
+};
+searchClear.onclick=()=>{
+  searchInput.value="";
+  searchText="";
+  setCategory("Tất cả");
+  showPage("shop");
+  searchInput.focus();
+};
+searchInput.onkeydown=e=>{
+  if(e.key==="Escape"){
+    searchBar.classList.remove("show");
+    searchInput.blur();
+  }
+  if(e.key==="Enter") showPage("shop");
+};
 document.getElementById("checkout").onclick=()=>{if(!cart.length){alert("Giỏ hàng đang trống.");return;}document.getElementById("checkoutModal").style.display="grid";};
 document.getElementById("closeCheckout").onclick=()=>document.getElementById("checkoutModal").style.display="none";
 document.getElementById("checkoutForm").onsubmit=async e=>{e.preventDefault();const msg=document.getElementById("checkoutMessage");msg.style.color="#b42318";msg.textContent="Đang gửi đơn hàng...";try{const payload={customerName:document.getElementById("coName").value,phone:document.getElementById("coPhone").value,email:document.getElementById("coEmail").value,address:document.getElementById("coAddress").value,note:document.getElementById("coNote").value,items:cart.map(x=>({id:x.id,size:x.size,qty:x.qty}))};const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Không thể tạo đơn hàng.');const trackingPhone=payload.phone;cart=[];drawCart();document.getElementById("checkoutForm").reset();msg.style.color="#168454";msg.textContent=`Đặt hàng thành công! Tổng tiền: ${fmt(d.total)}. Đang mở tiến trình đơn hàng...`;sessionStorage.setItem('hieusport_pending_track',JSON.stringify({phone:trackingPhone,orderId:d.orderId}));setTimeout(()=>{document.getElementById("checkoutModal").style.display="none";closeDrawer();showPage('orders');const pending=JSON.parse(sessionStorage.getItem('hieusport_pending_track')||'null');if(pending){document.getElementById('trackPhone').value=pending.phone;document.getElementById('trackOrderId').value=pending.orderId||'';sessionStorage.removeItem('hieusport_pending_track');document.getElementById('trackForm').requestSubmit();}},900);}catch(err){msg.textContent=err.message;}};
