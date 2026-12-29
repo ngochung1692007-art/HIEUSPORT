@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -113,6 +113,7 @@ main > .perks[data-page].is-active{display:grid}
 <a class="cat-card" href="#" data-go="shop" data-cat="Đồ tập luyện"><img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=800&q=85" alt="Đồ tập luyện"><div class="cat-info"><small>04 / TRAINING</small><h3>ĐỒ TẬP LUYỆN</h3><span>KHÁM PHÁ ↗</span></div></a>
 </div></div></section>
 <section class="section shop" id="shop" data-page="shop"><div class="wrap"><div class="section-head shop-head"><div><div class="tag">HIEUSPORT STORE</div><h2>SẢN PHẨM NỔI BẬT</h2></div><p class="section-desc">Chọn sản phẩm để xem thông tin chi tiết, thông số, kích thước và thêm vào giỏ hàng.</p></div>
+<section class="section" id="featuredHome" data-page="home"><div class="wrap"><div class="section-head"><div><div class="tag">HIEUSPORT PICKS</div><h2>SẢN PHẨM NỔI BẬT</h2></div><p class="section-desc">Khám phá những trang bị bóng đá đáng chú ý từ HIEUSPORT.</p></div><div class="product-grid" id="featuredProductGrid"></div><div style="text-align:center;margin-top:30px"><a class="btn" href="#" data-go="shop">KHÁM PHÁ TẤT CẢ SẢN PHẨM ↗</a></div></div></section>
 <div class="filters" id="mainFilters"><button class="filter active" data-cat="Tất cả">TẤT CẢ</button><button class="filter" data-cat="Áo bóng đá">ÁO BÓNG ĐÁ</button><button class="filter" data-cat="Giày đá bóng">GIÀY ĐÁ BÓNG</button><button class="filter" data-cat="Phụ kiện">PHỤ KIỆN</button><button class="filter" data-cat="Đồ tập luyện">ĐỒ TẬP LUYỆN</button><button class="filter" data-cat="Thời trang">THỜI TRANG</button></div>
 <div class="subfilters" id="subFilters"></div><div class="product-grid" id="productGrid"></div>
 </div></section>
@@ -153,6 +154,12 @@ const fmt=n=>n.toLocaleString("vi-VN")+"đ";
 function drawSubfilters(){const box=document.getElementById("subFilters");const arr=subs[activeCat];if(!arr){box.innerHTML="";return}box.innerHTML=arr.map(s=>`<button class="subfilter ${s===activeSub?"active":""}" data-sub="${s}">${s==="Tất cả"?"TẤT CẢ":s.toUpperCase()}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.onclick=()=>{activeSub=b.dataset.sub;drawSubfilters();drawProducts()})}
 function setCategory(cat){activeCat=cat;activeSub="Tất cả";document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.cat===cat));drawSubfilters();drawProducts()}
 function drawProducts(){const list=products.filter(p=>(activeCat==="Tất cả"||p.cat===activeCat)&&(activeSub==="Tất cả"||p.sub===activeSub)&&(`${p.name} ${p.cat} ${p.sub}`).toLowerCase().includes(searchText.toLowerCase()));const grid=document.getElementById("productGrid");grid.innerHTML=list.length?list.map(p=>`<article class="product"><div class="p-image" onclick="openProduct(${p.id})"><img src="${p.img}" alt="${p.name}" loading="lazy">${p.badge?`<span class="pill">${p.badge}</span>`:""}<button class="heart" onclick="event.stopPropagation();this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div><div class="p-info"><div class="p-category">${p.cat} · ${p.sub}</div><div class="p-name">${p.name}</div><div class="p-price">${fmt(p.price)} <span class="p-old">${fmt(p.old)}</span></div><div class="p-bottom"><button class="small-btn" onclick="openProduct(${p.id})">CHI TIẾT</button><button class="small-btn primary" onclick="quickAdd(${p.id})">+ GIỎ HÀNG</button></div></div></article>`).join(""):'<div class="no-results">Không tìm thấy sản phẩm phù hợp. Hãy thử từ khóa hoặc danh mục khác.</div>'}
+function drawFeaturedProducts(){
+ const grid=document.getElementById("featuredProductGrid");
+ if(!grid)return;
+ const featured=products.filter(p=>p&&p.id&&p.img).slice(0,4);
+ grid.innerHTML=featured.length?featured.map(p=>`<article class="product"><div class="p-image" onclick="openProduct(${p.id})"><img src="${p.img}" alt="${p.name}" loading="lazy">${p.badge?`<span class="pill">${p.badge}</span>`:""}<button class="heart" onclick="event.stopPropagation();this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div><div class="p-info"><div class="p-category">${p.cat} · ${p.sub}</div><div class="p-name">${p.name}</div><div class="p-price">${fmt(p.price)} <span class="p-old">${fmt(p.old)}</span></div><div class="p-bottom"><button class="small-btn" onclick="openProduct(${p.id})">CHI TIẾT</button><button class="small-btn primary" onclick="quickAdd(${p.id})">+ GIỎ HÀNG</button></div></div></article>`).join(""):'<div class="no-results">Sản phẩm đang được cập nhật.</div>';
+}
 function addToCart(p,size,qty){let line=cart.find(x=>x.id===p.id&&x.size===size);if(line)line.qty+=qty;else cart.push({id:p.id,name:p.name,price:p.price,img:p.img,size,qty});drawCart()}
 function quickAdd(id){const p=products.find(x=>x.id===id);addToCart(p,p.sizes[0],1);openDrawer()}
 function drawCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("cartCount").textContent=count;document.getElementById("drawerCount").textContent=`(${count})`;document.getElementById("cartTotal").textContent=fmt(total);const box=document.getElementById("cartLines");box.innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-line"><img src="${x.img}" alt="${x.name}"><div><strong>${x.name}</strong><small>${fmt(x.price)} · Size: ${x.size}</small><div class="qty"><button onclick="changeQty(${i},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${i},1)">+</button></div><button class="remove" onclick="removeLine(${i})">XÓA SẢN PHẨM</button></div><div class="line-total">${fmt(x.price*x.qty)}</div></div>`).join(""):'<div class="empty-cart">Giỏ hàng của bạn đang trống.<br>Hãy chọn sản phẩm yêu thích nhé!</div>'}
@@ -224,9 +231,9 @@ document.addEventListener('click',e=>{
 // Logo luôn đưa khách về trang chủ; không thay đổi địa chỉ trình duyệt.
 document.querySelectorAll('.brand[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage('home')}));
 showPage('home');
-drawSubfilters();drawProducts();drawCart();
+drawSubfilters();drawProducts();drawFeaturedProducts();drawCart();
 // Đồng bộ danh mục sản phẩm từ Backend nếu máy chủ đang chạy.
-fetch('/api/products').then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(Array.isArray(data)){products=data;drawSubfilters();drawProducts();drawCart();}}).catch(()=>{});
+fetch('/api/products').then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(Array.isArray(data)){products=data;drawSubfilters();drawProducts();drawFeaturedProducts();drawCart();}}).catch(()=>{});
 fetch('/api/storefront/settings').then(r=>r.ok?r.json():{}).then(s=>{if(s.announcement){const el=document.querySelector('.announce');if(el)el.textContent=s.announcement;}document.title=(s.storeName||'HIEUSPORT')+' | Thể thao & bóng đá';if(s.logoUrl){
  document.querySelectorAll('.header .brand-ball').forEach(el=>{
   el.innerHTML='';
