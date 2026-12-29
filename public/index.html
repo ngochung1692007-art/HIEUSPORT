@@ -88,6 +88,90 @@ main > .perks[data-page].is-active{display:grid}
   .searchbar.show{padding:10px 14px}
   .searchbar input{font-size:12px;padding:12px}
 }
+
+/* HIEUSPORT FEATURED POLISH */
+#featuredHome{
+  position:relative;
+  overflow:hidden;
+  padding-top:clamp(56px,7vw,88px);
+  padding-bottom:clamp(56px,7vw,88px);
+  background:linear-gradient(180deg,#f5f8fa 0%,#ffffff 100%);
+}
+#featuredHome .section-head{
+  margin-bottom:30px;
+}
+#featuredHome .tag{
+  color:#75c900;
+  font-weight:800;
+  letter-spacing:2px;
+}
+#featuredHome .section-head h2{
+  color:#102b3b;
+  letter-spacing:.5px;
+}
+#featuredHome .product-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;
+}
+#featuredHome .product{
+  overflow:hidden;
+  border:1px solid #e7edf0;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(12,38,52,.055);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+#featuredHome .product:hover{
+  transform:translateY(-5px);
+  box-shadow:0 14px 28px rgba(12,38,52,.12);
+}
+#featuredHome .p-image{
+  overflow:hidden;
+  background:#f1f4f5;
+}
+#featuredHome .p-image img{
+  transition:transform .35s ease;
+}
+#featuredHome .product:hover .p-image img{
+  transform:scale(1.045);
+}
+#featuredHome .p-info{
+  padding:15px;
+}
+#featuredHome .p-name{
+  color:#102b3b;
+  font-weight:700;
+}
+#featuredHome .p-price{
+  color:#65ad00;
+  font-weight:800;
+}
+#featuredHome .small-btn.primary{
+  background:#b7f500;
+  color:#102b3b;
+}
+#featuredHome .small-btn.primary:hover{
+  background:#a4df00;
+}
+@media(max-width:900px){
+  #featuredHome .product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+  }
+}
+@media(max-width:480px){
+  #featuredHome .product-grid{
+    gap:10px;
+  }
+  #featuredHome .p-info{
+    padding:10px;
+  }
+  #featuredHome .small-btn{
+    padding:8px 9px;
+    font-size:11px;
+  }
+}
 </style>
 </head>
 <body>
@@ -251,3 +335,4 @@ if(s.heroBackgroundUrl){
 }}).catch(()=>{});
 </script>
 </body></html>
+
