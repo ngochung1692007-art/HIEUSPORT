@@ -1368,14 +1368,105 @@ function drawFeaturedProducts(){
  const featured=products.filter(p=>p&&p.id&&p.img).slice(0,4);
  grid.innerHTML=featured.length?featured.map(p=>`<article class="product"><div class="p-image" onclick="openProduct(${p.id})"><img src="${p.img}" alt="${p.name}" loading="lazy">${p.badge?`<span class="pill">${p.badge}</span>`:""}<button class="heart" onclick="event.stopPropagation();this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button></div><div class="p-info"><div class="p-category">${p.cat} · ${p.sub}</div><div class="p-name">${p.name}</div><div class="p-price">${fmt(p.price)} <span class="p-old">${fmt(p.old)}</span></div><div class="p-bottom"><button class="small-btn" onclick="openProduct(${p.id})">CHI TIẾT</button><button class="small-btn primary" onclick="quickAdd(${p.id})">+ GIỎ HÀNG</button></div></div></article>`).join(""):'<div class="no-results">Sản phẩm đang được cập nhật.</div>';
 }
-function addToCart(p,size,qty){let line=cart.find(x=>x.id===p.id&&x.size===size);if(line)line.qty+=qty;else cart.push({id:p.id,name:p.name,price:p.price,img:p.img,size,qty});drawCart()}
-function quickAdd(id){const p=products.find(x=>x.id===id);addToCart(p,p.sizes[0],1);openDrawer()}
+function addToCart(p, size, qty) {
+    if (!p) return false;
+
+    const stock = Number.isFinite(Number(p.stock)) ? Number(p.stock) : null;
+    const currentQty = cart
+        .filter(x => x.id === p.id)
+        .reduce((sum, x) => sum + x.qty, 0);
+
+    if (stock !== null && currentQty + qty > stock) {
+        alert(stock <= 0
+            ? "Sản phẩm hiện đã hết hàng."
+            : "Số lượng tồn kho không đủ. Hiện còn " + stock + " sản phẩm.");
+        return false;
+    }
+
+    let line = cart.find(x => x.id === p.id && x.size === size);
+    if (line) line.qty += qty;
+    else cart.push({id:p.id, name:p.name, price:p.price, img:p.img, size, qty});
+
+    drawCart();
+    return true;
+}
+function quickAdd(id) {
+    const p = products.find(x => x.id === id);
+    if (addToCart(p, p?.sizes?.[0] || "", 1)) openDrawer();
+}
 function drawCart(){const count=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce((s,x)=>s+x.price*x.qty,0);document.getElementById("cartCount").textContent=count;document.getElementById("drawerCount").textContent=`(${count})`;document.getElementById("cartTotal").textContent=fmt(total);const box=document.getElementById("cartLines");box.innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-line"><img src="${x.img}" alt="${x.name}"><div><strong>${x.name}</strong><small>${fmt(x.price)} · Size: ${x.size}</small><div class="qty"><button onclick="changeQty(${i},-1)">−</button><span>${x.qty}</span><button onclick="changeQty(${i},1)">+</button></div><button class="remove" onclick="removeLine(${i})">XÓA SẢN PHẨM</button></div><div class="line-total">${fmt(x.price*x.qty)}</div></div>`).join(""):'<div class="empty-cart">Giỏ hàng của bạn đang trống.<br>Hãy chọn sản phẩm yêu thích nhé!</div>'}
 function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);drawCart()}function removeLine(i){cart.splice(i,1);drawCart()}
 function openDrawer(){document.getElementById("drawer").classList.add("show");document.getElementById("overlay").classList.add("show")}function closeDrawer(){document.getElementById("drawer").classList.remove("show");document.getElementById("overlay").classList.remove("show")}
-function openProduct(id){selectedProduct=products.find(x=>x.id===id);selectedSize=selectedProduct.sizes[0];modalQty=1;document.getElementById("modalImg").src=selectedProduct.img;document.getElementById("modalImg").alt=selectedProduct.name;document.getElementById("modalCategory").textContent=selectedProduct.cat+" / "+selectedProduct.sub;document.getElementById("modalName").textContent=selectedProduct.name;document.getElementById("modalPrice").textContent=fmt(selectedProduct.price);document.getElementById("modalSpecs").innerHTML=[["Mã sản phẩm",selectedProduct.code],...selectedProduct.specs,...selectedProduct.more,["Tình trạng","Còn hàng (demo)"]].map(r=>`<div class="spec-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");document.getElementById("optionLabel").textContent=selectedProduct.cat==="Giày đá bóng"?"CHỌN SIZE GIÀY":"CHỌN KÍCH THƯỚC";document.getElementById("sizeOptions").innerHTML=selectedProduct.sizes.map((s,i)=>`<button class="size-btn ${i===0?"active":""}" data-size="${s}">${s}</button>`).join("");document.querySelectorAll(".size-btn").forEach(b=>b.onclick=()=>{selectedSize=b.dataset.size;document.querySelectorAll(".size-btn").forEach(x=>x.classList.toggle("active",x===b))});document.getElementById("modalQty").textContent=modalQty;document.getElementById("productModal").classList.add("show")}
+/* HIEUSPORT PRODUCT DETAIL STOCK FIX V1 */
+function openProduct(id) {
+    selectedProduct = products.find(x => x.id === id);
+    if (!selectedProduct) return;
+
+    selectedSize = selectedProduct.sizes?.[0] || "";
+    modalQty = 1;
+
+    const stock = Number.isFinite(Number(selectedProduct.stock))
+        ? Number(selectedProduct.stock) : null;
+
+    document.getElementById("modalImg").src = selectedProduct.img || "";
+    document.getElementById("modalImg").alt = selectedProduct.name || "";
+    document.getElementById("modalCategory").textContent =
+        (selectedProduct.cat || "") + " / " + (selectedProduct.sub || "");
+    document.getElementById("modalName").textContent = selectedProduct.name || "";
+    document.getElementById("modalPrice").textContent = fmt(selectedProduct.price || 0);
+
+    const rows = [["Mã sản phẩm", selectedProduct.code || "Đang cập nhật"]];
+
+    [selectedProduct.specs, selectedProduct.more].forEach(group => {
+        if (!Array.isArray(group)) return;
+        for (let i = 0; i < group.length; i += 2) {
+            if (group[i]) rows.push([group[i], group[i + 1] || "Đang cập nhật"]);
+        }
+    });
+
+    rows.push(["Tình trạng",
+        stock === null ? "Liên hệ kiểm tra" :
+        stock > 0 ? "Còn " + stock + " sản phẩm" : "Hết hàng"
+    ]);
+
+    document.getElementById("modalSpecs").innerHTML = rows
+        .map(r => `<div class="spec-row"><span>${r[0]}</span><span>${r[1]}</span></div>`)
+        .join("");
+
+    document.getElementById("optionLabel").textContent =
+        selectedProduct.cat === "Giày đá bóng" ? "CHỌN SIZE GIÀY" : "CHỌN KÍCH THƯỚC";
+
+    document.getElementById("sizeOptions").innerHTML =
+        (selectedProduct.sizes || []).map((s, i) =>
+            `<button class="size-btn ${i === 0 ? "active" : ""}" data-size="${s}">${s}</button>`
+        ).join("");
+
+    document.querySelectorAll(".size-btn").forEach(b => {
+        b.onclick = () => {
+            selectedSize = b.dataset.size;
+            document.querySelectorAll(".size-btn").forEach(x =>
+                x.classList.toggle("active", x === b)
+            );
+        };
+    });
+
+    document.getElementById("modalQty").textContent = modalQty;
+    document.getElementById("modalAdd").disabled = stock === 0;
+    document.getElementById("modalBuy").disabled = stock === 0;
+    document.getElementById("modalAdd").textContent =
+        stock === 0 ? "TẠM HẾT HÀNG" : "THÊM VÀO GIỎ";
+    document.getElementById("modalBuy").textContent =
+        stock === 0 ? "TẠM HẾT HÀNG" : "MUA NGAY ↗";
+
+    document.getElementById("productModal").classList.add("show");
+}
 function closeProduct(){document.getElementById("productModal").classList.remove("show")}
-function addModal(buy){if(!selectedProduct)return;addToCart(selectedProduct,selectedSize,modalQty);closeProduct();if(buy)openDrawer();else openDrawer()}
+function addModal(buy) {
+    if (!selectedProduct) return;
+    if (!addToCart(selectedProduct, selectedSize, modalQty)) return;
+    closeProduct();
+    openDrawer();
+}
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>setCategory(b.dataset.cat)));
 document.querySelectorAll("[data-cat].cat-card").forEach(a=>a.addEventListener("click",()=>setCategory(a.dataset.cat)));
 document.getElementById("cartBtn").onclick=openDrawer;document.getElementById("closeDrawer").onclick=closeDrawer;document.getElementById("overlay").onclick=closeDrawer;
@@ -1458,6 +1549,7 @@ if(s.heroBackgroundUrl){
 }}).catch(()=>{});
 </script>
 </body></html>
+
 
 
 
